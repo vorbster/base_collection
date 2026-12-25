@@ -30,12 +30,11 @@
   register: subscription_manager_plugin
 
 - name: Disable the subscription-manager plugin
-  ansible.builtin.ini_file:
+  ansible.builtin.lineinfile:
     path: /etc/dnf/plugins/subscription-manager.conf
-    section: main
-    option: enabled
-    value: "0"
-    no_extra_spaces: true
+    regexp: '^\s*enabled\s*='
+    line: enabled=0
+    insertafter: '^\[main\]'
   when:
     - host_settings.repos | length > 0
     - subscription_manager_plugin.stat.exists | default(false)
