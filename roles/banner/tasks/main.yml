@@ -1,0 +1,9 @@
+---
+- name: Write the message of the day from the host apps
+  ansible.builtin.copy:
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: "0644"
+    content: "{{ host_settings.banner }}\n"
+  when: host_settings.banner is string

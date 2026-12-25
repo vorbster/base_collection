@@ -1,0 +1,5 @@
+---
+# inventory_hostname is the NetBox device or virtual machine name.
+- name: Set the hostname from NetBox
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"

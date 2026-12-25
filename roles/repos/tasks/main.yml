@@ -1,0 +1,47 @@
+---
+- name: Write the version repositories
+  ansible.builtin.copy:
+    dest: /etc/yum.repos.d/vorb-base.repo
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # managed by vorbster.base
+      {% for repo in host_settings.repos %}
+      [{{ repo.name }}]
+      name={{ repo.name }}
+      baseurl={{ repo.baseurl }}
+      enabled=1
+      gpgcheck=1
+      gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
+
+      {% endfor %}
+  when: host_settings.repos | length > 0
+
+- name: Remove the managed repository file when the version lists none
+  ansible.builtin.file:
+    path: /etc/yum.repos.d/vorb-base.repo
+    state: absent
+  when: host_settings.repos | length == 0
+
+- name: Check for the subscription-manager plugin
+  ansible.builtin.stat:
+    path: /etc/dnf/plugins/subscription-manager.conf
+  register: subscription_manager_plugin
+
+- name: Disable the subscription-manager plugin
+  ansible.builtin.ini_file:
+    path: /etc/dnf/plugins/subscription-manager.conf
+    section: main
+    option: enabled
+    value: "0"
+    no_extra_spaces: true
+  when:
+    - host_settings.repos | length > 0
+    - subscription_manager_plugin.stat.exists | default(false)
+
+- name: Disable repositories the version does not list
+  ansible.builtin.script: disable_other_repos.py
+  register: disabled_repos
+  changed_when: "'disabled' in disabled_repos.stdout"
+  when: host_settings.repos | length > 0

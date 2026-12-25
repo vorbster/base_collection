@@ -1,0 +1,35 @@
+---
+- name: Write access.conf rules from the host apps
+  ansible.builtin.blockinfile:
+    path: /etc/security/access.conf
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+    marker: "# {mark} vorbster.base"
+    block: |
+      {% for rule in host_settings.access %}
+      {{ rule.permission }} : {{ rule.users }} : {{ rule.origins }}
+      {% endfor %}
+  when: host_settings.access | length > 0
+
+- name: Check for access.conf before removing managed rules
+  ansible.builtin.stat:
+    path: /etc/security/access.conf
+  register: access_conf
+  when: host_settings.access | length == 0
+
+- name: Remove managed access.conf rules when none remain
+  ansible.builtin.replace:
+    path: /etc/security/access.conf
+    regexp: '(?m)^# BEGIN vorbster\.base\n(?:.*\n)*?# END vorbster\.base\n?'
+    replace: ""
+  when:
+    - host_settings.access | length == 0
+    - access_conf.stat.exists | default(false)
+
+- name: Enable pam_access so access.conf is consulted
+  ansible.builtin.command: authselect enable-feature with-pamaccess
+  register: pam_access
+  changed_when: "'already enabled' not in pam_access.stdout"
+  when: host_settings.access | length > 0

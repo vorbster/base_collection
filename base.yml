@@ -1,0 +1,21 @@
+---
+# Run the roles in vorbster.base. Settings come from the host apps and version in the infra repo.
+# The inventory name is the NetBox name. Prefer the infra submodule in this repo.
+- name: Apply the base configuration
+  hosts: all
+  become: true
+  vars:
+    infra_root: "{{ (playbook_dir ~ '/infra') if (playbook_dir ~ '/infra/compile.py') is exists else (playbook_dir ~ '/../infra') }}"
+    host_settings: "{{ lookup('vorbster.base.host_settings', infra_root) | from_json }}"
+  roles:
+    - role: vorbster.base.hostname
+    - role: vorbster.base.timezone
+    - role: vorbster.base.repos
+    - role: vorbster.base.packages
+    - role: vorbster.base.update
+    - role: vorbster.base.sysctl
+    - role: vorbster.base.limits
+    - role: vorbster.base.access
+    - role: vorbster.base.sshd
+    - role: vorbster.base.services
+    - role: vorbster.base.banner

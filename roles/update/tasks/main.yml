@@ -1,0 +1,8 @@
+---
+- name: Update installed packages to the latest
+  ansible.builtin.command:
+    argv: [dnf, upgrade, -y]
+  register: dnf_upgrade
+  changed_when: "'Nothing to do' not in dnf_upgrade.stdout"
+  # Bracket access. host_settings.update is the dict method, not the key.
+  when: host_settings['update'] | bool

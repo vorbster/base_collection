@@ -1,0 +1,7 @@
+---
+- name: Install packages declared by the host apps
+  ansible.builtin.command:
+    argv: "{{ ['dnf', 'install', '-y'] + host_settings.packages }}"
+  register: dnf_install
+  changed_when: "'Nothing to do' not in dnf_install.stdout"
+  when: host_settings.packages | length > 0

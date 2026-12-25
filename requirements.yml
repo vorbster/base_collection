@@ -1,0 +1,5 @@
+---
+# AAP installs this before the job. The path is relative to the project root.
+collections:
+  - name: .
+    type: dir

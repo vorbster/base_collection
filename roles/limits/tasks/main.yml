@@ -1,0 +1,19 @@
+---
+- name: Write pam limits from the host apps
+  ansible.builtin.copy:
+    dest: /etc/security/limits.d/99-vorb-base.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # managed by vorbster.base
+      {% for limit in host_settings.limits %}
+      {{ limit.domain }} {{ limit.type }} {{ limit.item }} {{ limit.value }}
+      {% endfor %}
+  when: host_settings.limits | length > 0
+
+- name: Remove the managed limits file when no settings remain
+  ansible.builtin.file:
+    path: /etc/security/limits.d/99-vorb-base.conf
+    state: absent
+  when: host_settings.limits | length == 0

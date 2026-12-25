@@ -1,0 +1,8 @@
+namespace: vorbster
+name: base
+version: 1.3.0
+readme: README.md
+authors:
+  - Dima S. <git@vorbster.guru>
+description: Base configuration applied to a host from the NetBox inventory
+repository: https://github.com/vorbster/base_collection

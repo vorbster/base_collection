@@ -1,0 +1,14 @@
+---
+- name: Enable and start services from the host apps
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop: "{{ host_settings.services.enabled }}"
+
+- name: Disable and stop services from the host apps
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop: "{{ host_settings.services.disabled }}"

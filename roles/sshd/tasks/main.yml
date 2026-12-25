@@ -1,0 +1,26 @@
+---
+- name: Write sshd settings from the host apps
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-vorb-base.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # managed by vorbster.base
+      {% for key, value in host_settings.sshd.items() %}
+      {{ key }} {{ value }}
+      {% endfor %}
+  when: host_settings.sshd | length > 0
+  notify: Reload sshd
+
+- name: Remove the managed sshd drop-in when no settings remain
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d/00-vorb-base.conf
+    state: absent
+  when: host_settings.sshd | length == 0
+  notify: Reload sshd
+
+- name: Check the sshd configuration
+  ansible.builtin.command: sshd -t
+  changed_when: false
+  when: host_settings.sshd | length > 0

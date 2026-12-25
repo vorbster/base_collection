@@ -1,0 +1,14 @@
+---
+- name: Read the current timezone
+  ansible.builtin.command:
+    argv: [timedatectl, show, -p, Timezone, --value]
+  register: current_timezone
+  changed_when: false
+  when: host_settings.timezone
+
+- name: Set the timezone from the app
+  ansible.builtin.command:
+    argv: [timedatectl, set-timezone, "{{ host_settings.timezone }}"]
+  when:
+    - host_settings.timezone
+    - current_timezone.stdout != host_settings.timezone

@@ -1,0 +1,21 @@
+---
+- name: Write sysctl settings from the host apps
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-vorb-base.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # managed by vorbster.base
+      {% for key, value in host_settings.sysctl.items() %}
+      {{ key }} = {{ value }}
+      {% endfor %}
+  when: host_settings.sysctl | length > 0
+  notify: Apply sysctl
+
+- name: Remove the managed sysctl file when no settings remain
+  ansible.builtin.file:
+    path: /etc/sysctl.d/99-vorb-base.conf
+    state: absent
+  when: host_settings.sysctl | length == 0
+  notify: Apply sysctl
